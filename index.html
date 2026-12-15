@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VYRO – ton coach sportif propulsé par l’IA</title>
+<meta name="claude:search" content="Prototype de l’application VYRO, un coach sportif propulsé par l’IA. Il propose la séance du jour, un programme de la semaine, un suivi des progrès et un coach IA qui pose un questionnaire à cocher pour créer un programme sur mesure. Pensé pour la course à pied, le trail, le vélo, le HYROX, la natation et le triathlon. Thème sombre bleu et noir.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#000;--card:#0b101b;--line:#1a2236;--blue:#2563ff;--txt:#f2f5fb;--mut:#8a94a8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000}}
+:root[data-theme="dark"]{--bg:#000}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif}
+.app{max-width:520px;margin:0 auto;padding:14px 18px 120px}
+.logo{font-weight:700;letter-spacing:6px;font-size:18px}
+h1{font-size:26px;line-height:1.2;margin:18px 0 4px}
+h2{font-size:18px;margin:22px 0 10px}
+p{margin:0}.mut{color:var(--mut)}.sm{font-size:14px}.blue{color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;border:0;border-radius:14px;padding:15px;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn.sec{background:var(--card);border:1px solid var(--line);color:var(--txt)}
+.btn:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.go{flex:none;width:46px;height:46px;border-radius:50%;background:var(--blue);border:0;color:#fff;font-size:20px;cursor:pointer}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--blue) 78%,#16203a 0);display:grid;place-items:center;flex:none}
+.ring b{width:76px;height:76px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:24px}
+.kpi{display:grid;gap:10px;flex:1}.kpi div{display:flex;justify-content:space-between}
+.days{display:flex;gap:6px;margin-bottom:12px}
+.day{flex:1;text-align:center;padding:8px 0;border-radius:12px;color:var(--mut);font-size:13px}
+.day b{display:block;font-size:16px;color:var(--txt)}
+.day.on{background:var(--blue);color:#fff}.day.on b{color:#fff}
+.view{display:none}.view.on{display:block}
+.chips{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.chip{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--txt);font:500 16px Inter,sans-serif;cursor:pointer}
+.chip i{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:14px;color:#fff}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:#0a1a3d}
+.chip[aria-pressed="true"] i{background:var(--blue);border-color:var(--blue)}
+.bar{height:6px;background:#16203a;border-radius:6px;overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--blue)}
+.imp{display:inline-block;background:#3a1d12;color:#ff9a62;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600}
+.msg{max-width:86%;padding:11px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.msg.moi{margin-left:auto;background:var(--blue);border-color:var(--blue)}
+.send{display:flex;gap:8px;margin-top:6px}
+.send input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:13px;font:16px Inter,sans-serif}
+.ses{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats .card{text-align:center;padding:14px 6px;margin:0}.stats b{display:block;font-size:20px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px}.bars span{flex:1;background:#12306b;border-radius:6px 6px 0 0}.bars .t{background:var(--blue)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#05070c;border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab{flex:1;background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;padding:12px 4px;border-radius:10px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--blue)}
+#vma{width:100%;background:#000;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px;font:16px Inter,sans-serif;margin:6px 0 10px}
+.zr{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.z{display:inline-block;background:#0a1a3d;color:#7ea6ff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="logo">VYRO</div>
+
+<section class="view on" id="acc"></section>
+<section class="view" id="coach"></section>
+<section class="view" id="prog"></section>
+<section class="view" id="stat">
+  <h1>Progression</h1>
+  <div class="card row" style="margin-top:14px"><div><p class="mut sm">Série actuelle</p><p style="font-size:30px;font-weight:700">12 jours</p></div><span style="font-size:34px">🏆</span></div>
+  <h2>Tes performances</h2>
+  <div class="card"><div class="bars" aria-label="Distance par jour"><span style="height:40%"></span><span style="height:0"></span><span style="height:75%"></span><span style="height:30%"></span><span class="t" style="height:100%"></span><span style="height:0"></span><span style="height:55%"></span></div></div>
+  <div class="stats"><div class="card"><b>42,5 km</b><span class="mut sm">Distance</span></div><div class="card"><b>3 h 48</b><span class="mut sm">Temps</span></div><div class="card"><b>3 120</b><span class="mut sm">Calories</span></div></div>
+  <h2>Mes zones</h2><div class="card"><label class="sm mut" for="vma">Ta VMA (km/h)</label><input id="vma" type="number" inputmode="decimal" min="8" max="30" step="0.5" placeholder="Ex : 16"><div id="zones" class="sm"></div></div>
+  <div class="card" style="margin-top:12px"><p class="sm mut">Prochain objectif</p><p style="font-weight:600">Passer sous 19 min au 5 km</p><div class="bar"><i style="width:62%"></i></div></div>
+</section>
+</div>
+<nav role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-v="acc">Accueil</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="coach">Coach IA</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="prog">Programme</button>
+  <button class="tab" role="tab" aria-selected="false" data-v="stat">Progression</button>
+</nav>
+<script>
+var $=function(s){return document.querySelector(s)};
+var D=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],N=[14,15,16,17,18,19,20];
+var Q=[
+{k:'compte',imp:1,m:1,t:'As-tu un compte Strava, Garmin ou Coros ?',s:'Si oui, ton coach pourra lire toutes tes sorties précédentes.',o:['Strava','Garmin Connect','Coros','Autre application','Aucun']},
+{k:'sports',m:1,t:'Quels sports veux-tu pratiquer ?',s:'Plusieurs choix possibles.',o:['Course à pied','Trail','Ultra-trail','Vélo','HYROX','Natation','Triathlon','Musculation']},
+{k:'dist',t:'Quelle distance vises-tu ?',o:['5 km','10 km','Semi-marathon','Marathon','Trail court','Trail long','Ultra-trail','Pas de distance précise']},
+{k:'obj',t:'Quel est ton objectif principal ?',o:['Battre un record','Finir une course','Me remettre au sport','Rester en forme']},
+{k:'date',t:'Dans combien de temps est ta course ?',o:['Moins d’1 mois','1 à 3 mois','3 à 6 mois','Plus de 6 mois','Pas de date']},
+{k:'niv',t:'Quel est ton niveau ?',o:['Débutant','Intermédiaire','Avancé','Compétiteur']},
+{k:'freq',t:'Combien de séances fais-tu par semaine ?',o:['0 à 1','2 à 3','4 à 5','6 ou plus']},
+{k:'jours',m:1,t:'Quels jours peux-tu t’entraîner ?',o:D},
+{k:'duree',t:'Combien de temps par séance ?',o:['30 min','45 min','1 h','1 h 30 ou plus']},
+{k:'bles',t:'Une douleur ou une blessure ?',o:['Aucune','Une douleur en ce moment','Des blessures qui reviennent']},
+{k:'som',t:'Combien d’heures dors-tu par nuit ?',o:['Moins de 6 h','6 à 7 h','7 à 8 h','Plus de 8 h']},
+{k:'mat',m:1,t:'Quel matériel as-tu ?',o:['Montre GPS','Ceinture cardio','Capteur de puissance','Tapis de course','Home trainer','Salle de sport','Piscine']}
+];
+var T={run:[['Footing facile','45 min · Allure modérée'],['Fractionné','50 min · Intensité haute'],['Footing + renfo','50 min · Haut du corps'],['Sortie longue','1 h 15 · Endurance']],
+vel:[['Sortie endurance','1 h · Endurance'],['Intervalles','1 h · Intensité haute'],['Sortie longue','2 h · Endurance']],
+nat:[['Technique','45 min · Crawl'],['Séries au seuil','50 min · Intensité haute'],['Endurance','1 h · Eau libre ou bassin']],
+hyr:[['Stations HYROX','55 min · Intensité haute'],['Course + force','50 min · Allure modérée'],['Simulation','1 h 10 · Format réduit']],
+tri:[['Natation','45 min · Technique'],['Vélo + course','1 h 15 · Enchaînement'],['Sortie longue','1 h 30 · Endurance']]};
+var A={},i=0,mode='start',msgs=[],V='';
+try{var S=JSON.parse(localStorage.getItem('vyro')||'{}');A=S.A||A;i=S.i||0;mode=S.mode||'start';msgs=S.msgs||[];V=S.V||''}catch(e){}
+function save(){try{localStorage.setItem('vyro',JSON.stringify({A:A,i:i,mode:mode,msgs:msgs,V:V}))}catch(e){}}
+var ZN={'Footing facile':'Z2','Fractionné':'Z4','Footing + renfo':'Z2','Sortie longue':'Z2','Sortie endurance':'Z2','Intervalles':'Z4','Technique':'Z1','Séries au seuil':'Z4','Endurance':'Z2','Stations HYROX':'Z4','Course + force':'Z3','Simulation':'Z4','Natation':'Z2','Vélo + course':'Z3'};
+var PZ=[['Z1','Récupération',.6,.7],['Z2','Endurance',.7,.8],['Z3','Tempo',.8,.88],['Z4','Seuil',.88,.95],['Z5','VMA',.95,1.05]];
+function pc(v){var s=Math.round(3600/v);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function rZones(){var v=parseFloat(String(V).replace(',','.')),o=$('#zones');
+  if(!(v>=8&&v<=30)){o.textContent='Entre ta VMA pour voir tes allures par zone.';return}
+  o.innerHTML=PZ.map(function(z){return'<div class="zr"><span><b>'+z[0]+'</b> '+z[1]+'</span><span>'+pc(v*z[3])+' – '+pc(v*z[2])+' /km</span></div>'}).join('')+'<p class="mut sm" style="margin-top:8px">Repères indicatifs en % de VMA, à ajuster avec ton coach.</p>'}
+function key(){var s=(A.sports||[])[0];return {'Vélo':'vel','Natation':'nat','HYROX':'hyr','Triathlon':'tri'}[s]||'run'}
+function plan(){var d=(A.jours&&A.jours.length)?A.jours:['Lun','Mer','Sam'],t=T[key()];
+  return D.filter(function(x){return d.indexOf(x)>-1}).map(function(x,j){return{d:x,s:t[j%t.length]}})}
+function sesJour(){return plan().filter(function(x){return x.d==='Mar'})[0]}
+function rAcc(){var s=sesJour();
+  $('#acc').innerHTML='<h1>Bonjour Alex 👋</h1><p class="mut">Prêt à dépasser tes limites aujourd’hui ?</p>'+
+  '<div class="card row" style="margin-top:16px"><div><p class="sm blue">Entraînement du jour</p><p style="font-size:20px;font-weight:700">'+(s?s.s[0]:'Jour de repos')+'</p><p class="mut sm">'+(s?s.s[1]:'Récupère bien, ton corps progresse au repos')+'</p></div><button class="go" aria-label="Voir le programme" onclick="tab(\'prog\')">→</button></div>'+
+  '<h2>Ta semaine en un coup d’œil</h2><div class="card row"><div class="ring"><b>78 %</b></div><div class="kpi"><div><span class="mut">Séances</span><b>4 / 5</b></div><div><span class="mut">Cumulées</span><b>12 h 30</b></div><div><span class="mut">Calories</span><b>2 850</b></div></div></div>'+
+  '<div class="card row"><div><p style="font-weight:600">Box Breathing</p><p class="mut sm">Réduis le stress · 2 minutes</p></div><button class="go" aria-label="Lancer">▶</button></div>'+
+  '<div class="card"><p class="sm blue">Conseil IA</p><p>Pense à bien t’échauffer avant ta séance pour éviter les blessures.</p></div>'}
+function rProg(){var p=plan();
+  $('#prog').innerHTML='<h1>Mon programme</h1><div class="days" style="margin-top:14px">'+D.map(function(d,j){return'<div class="day'+(d==='Mar'?' on':'')+'">'+d+'<b>'+N[j]+'</b></div>'}).join('')+'</div>'+
+  p.map(function(x){return'<div class="card ses"><div><p class="sm blue">'+x.d+'</p><p style="font-weight:600">'+x.s[0]+'<span class="z">'+(ZN[x.s[0]]||'Z2')+'</span></p><p class="mut sm">'+x.s[1]+'</p></div></div>'}).join('')+
+  '<div class="card"><p class="sm blue">Conseil du coach</p><p>N’oublie pas de bien t’hydrater pendant ta séance !</p></div>'}
+function rCoach(){var c=$('#coach'),h;
+  if(mode==='start'){h='<h1 style="text-align:center;margin-top:40px">Parlons de ton objectif</h1><p class="mut" style="text-align:center;margin:8px 0 26px">Je vais créer un programme sur mesure, adapté à tes besoins.</p><button class="btn" id="d">Démarrer mon programme</button>'}
+  else if(mode==='intro'){h='<h1 style="margin-top:30px">Avant de commencer</h1><div class="card" style="margin-top:16px"><p>Les questions prennent <b>environ 10 minutes</b>.</p><p style="margin-top:10px">Ces réponses sont importantes : plus elles sont précises, plus ta préparation sera structurée et adaptée à toi.</p><p class="mut sm" style="margin-top:10px">Tu n’as qu’à cocher des cases, rien à écrire.</p></div><button class="btn" id="g">C’est parti</button>'}
+  else if(mode==='q'){var q=Q[i],v=A[q.k]||[];
+    h='<p class="mut sm" style="margin-top:18px">Question '+(i+1)+' sur '+Q.length+'</p><div class="bar"><i style="width:'+((i+1)/Q.length*100)+'%"></i></div>'+(q.imp?'<span class="imp">Très important</span>':'')+'<h1 style="margin-top:8px">'+q.t+'</h1>'+(q.s?'<p class="mut">'+q.s+'</p>':'')+
+    '<div class="chips">'+q.o.map(function(o,j){return'<button class="chip" data-j="'+j+'" aria-pressed="'+(v.indexOf(o)>-1)+'"><i>'+(v.indexOf(o)>-1?'✓':'')+'</i>'+o+'</button>'}).join('')+'</div>';
+    if(q.k==='compte'&&v.length&&v[0]!=='Aucun')h+='<div class="card sm">La connexion à ton compte sera activée dans la vraie app. Ton choix est déjà noté.</div>';
+    h+='<div class="row"><button class="btn sec" id="p" style="width:35%"'+(i?'':' disabled')+'>Retour</button><button class="btn" id="n"'+(v.length?'':' disabled')+'>'+(i===Q.length-1?'Créer mon programme':'Suivant')+'</button></div>'}
+  else{h='<h1>Coach IA</h1><div style="margin-top:14px">'+msgs.map(function(m){return'<div class="msg'+(m[0]?' moi':'')+'"></div>'}).join('')+'</div><div class="send"><input id="t" placeholder="Écris au coach" aria-label="Message au coach"><button class="go" id="e" aria-label="Envoyer">→</button></div><button class="btn sec" id="r" style="margin-top:16px">Refaire le questionnaire</button>'}
+  c.innerHTML=h;save();
+  if(mode==='chat')c.querySelectorAll('.msg').forEach(function(e,j){e.textContent=msgs[j][1]});
+  var b;if(b=$('#d'))b.onclick=function(){mode='intro';rCoach()};
+  if(b=$('#g'))b.onclick=function(){mode='q';rCoach()};
+  c.querySelectorAll('.chip').forEach(function(e){e.onclick=function(){var q=Q[i],o=q.o[+e.dataset.j],v=A[q.k]||[],ex=/^Aucun/.test(o);
+    if(!q.m)v=[o];else if(ex)v=[o];else{v=v.filter(function(x){return!/^Aucun/.test(x)});var k=v.indexOf(o);k>-1?v.splice(k,1):v.push(o)}
+    A[q.k]=v;rCoach()}});
+  if(b=$('#p'))b.onclick=function(){i--;rCoach()};
+  if(b=$('#n'))b.onclick=function(){if(i<Q.length-1){i++;rCoach()}else fin()};
+  if(b=$('#e'))b.onclick=envoyer;
+  if(b=$('#r'))b.onclick=function(){A={};i=0;mode='start';msgs=[];rCoach();rAcc();rProg()};
+  if(b=$('#t'))b.onkeydown=function(e){if(e.key==='Enter')envoyer()}}
+function fin(){mode='chat';var s=(A.sports||[]).join(', ').toLowerCase();
+  msgs=[[0,'Merci ! J’ai tout ce qu’il me faut. Ton programme pour '+s+' est prêt, tu le retrouves dans l’onglet Programme.'],[0,'On le fait évoluer au fil de tes séances. Une question ou un ajustement ?']];
+  rCoach();rAcc();rProg();tab('prog')}
+function envoyer(){var t=$('#t'),v=t.value.trim();if(!v)return;msgs.push([1,v]);msgs.push([0,'Bien reçu. Bientôt, je pourrai répondre et adapter ton programme ici.']);rCoach();$('#t').focus()}
+function tab(v){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x.dataset.v===v)});
+  document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id===v)});window.scrollTo(0,0)}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){tab(t.dataset.v)}});
+rAcc();rProg();rCoach();
+var vi=$('#vma');vi.value=V;vi.oninput=function(){V=vi.value;rZones();save()};rZones();
+</script>
+</body>
+</html>
